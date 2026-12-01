@@ -1,18 +1,20 @@
 import CopyButton from "./CopyButton";
 import MnemonicErrorAlert from "./MnemonicErrorAlert";
-import TypedPhrase from "./TypedPhrase";
 import { RefreshIcon } from "./icons";
 import {
   MNEMONIC_CHOICES,
   MNEMONIC_CHOICE_LABELS,
   type MnemonicChoice,
 } from "./mnemonicModes";
+import { highlightWords } from "../lib/highlight";
 import ui from "../styles/ui.module.css";
 import styles from "./MnemonicPanel.module.css";
 
 interface MnemonicPanelProps {
   choice: MnemonicChoice;
   onChoiceChange: (choice: MnemonicChoice) => void;
+  /** The passphrase words, highlighted where the mnemonic uses them. */
+  words: readonly string[];
   mnemonic: string | null;
   error: Error | null;
   isLoading: boolean;
@@ -24,6 +26,7 @@ interface MnemonicPanelProps {
 const MnemonicPanel = ({
   choice,
   onChoiceChange,
+  words,
   mnemonic,
   error,
   isLoading,
@@ -33,16 +36,22 @@ const MnemonicPanel = ({
   const isOn = choice !== "off";
 
   const status = isPending
-    ? "Waiting for settled passphrase…"
+    ? "Writing one once you stop rolling…"
     : isLoading
-      ? "Writing a mnemonic…"
+      ? "Writing…"
       : null;
 
   return (
-    <section className={styles.panel} aria-labelledby="mnemonic-title">
-      <h2 id="mnemonic-title" className={ui.label}>
-        AI mnemonic
-      </h2>
+    <section className={styles.section} aria-labelledby="mnemonic-title">
+      <div className={styles.header}>
+        <h2 id="mnemonic-title" className={styles.title}>
+          Make it stick
+        </h2>
+        <p className={styles.intro}>
+          Generate a memorable sentence from your words with AI. Turn it off to
+          keep everything on your device.
+        </p>
+      </div>
 
       <fieldset className={styles.modes}>
         <legend className="visually-hidden">Mnemonic style</legend>
@@ -72,40 +81,39 @@ const MnemonicPanel = ({
           </div>
           {error && <MnemonicErrorAlert error={error} />}
           {mnemonic && (
-            <TypedPhrase
-              as="blockquote"
-              className={styles.mnemonic}
-              phrase={mnemonic}
-            />
-          )}
-          {!isPending && (
-            <div className={styles.actions}>
-              <button
-                type="button"
-                className={ui.ghost}
-                onClick={onNewMnemonic}
-                disabled={isLoading}
-              >
-                <RefreshIcon />
-                New mnemonic
-              </button>
-              {mnemonic && (
-                <CopyButton
-                  variant="ghost"
-                  textToCopy={mnemonic}
-                  ariaLabel="Copy mnemonic"
-                />
+            <blockquote className={styles.mnemonic}>
+              {highlightWords(mnemonic, words).map((segment, i) =>
+                segment.isWord ? (
+                  // Segments never reorder, so position is a stable key
+                  // eslint-disable-next-line @eslint-react/no-array-index-key
+                  <mark key={i} className={styles.mark}>
+                    {segment.text}
+                  </mark>
+                ) : (
+                  // eslint-disable-next-line @eslint-react/no-array-index-key
+                  <span key={i}>{segment.text}</span>
+                ),
               )}
-            </div>
+            </blockquote>
           )}
+          <div className={ui.buttonRow}>
+            <CopyButton
+              textToCopy={mnemonic ?? ""}
+              label="Copy sentence"
+              disabled={!mnemonic}
+            />
+            <button
+              type="button"
+              className={ui.outline}
+              onClick={onNewMnemonic}
+              disabled={isLoading || isPending}
+            >
+              <RefreshIcon />
+              Write another
+            </button>
+          </div>
         </div>
       )}
-
-      <p className={styles.note}>
-        {isOn
-          ? "To write this, your words are sent to an AI provider. Choose Off to keep them on this device."
-          : "Pick a style to get a memorable sentence for your words. This sends your words to an AI provider."}
-      </p>
     </section>
   );
 };

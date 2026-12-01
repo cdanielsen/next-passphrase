@@ -9,6 +9,6 @@ export const MNEMONIC_CHOICES: readonly MnemonicChoice[] = ["off", ...AI_MODES];
 
 export const MNEMONIC_CHOICE_LABELS: Record<MnemonicChoice, string> = {
   off: "Off",
-  standard: "Standard",
+  standard: "Plain",
   mcconaughey: "McConaughey",
 };

@@ -5,14 +5,25 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta
       name="theme-color"
-      content="#edefe9"
+      content="#eef0f5"
       media="(prefers-color-scheme: light)"
     />
     <meta
       name="theme-color"
-      content="#141814"
+      content="#0f1220"
       media="(prefers-color-scheme: dark)"
     />
+    <script>
+      // Apply a saved light/dark choice before first paint (see src/lib/theme.ts)
+      try {
+        var theme = localStorage.getItem("theme");
+        if (theme === "light" || theme === "dark") {
+          document.documentElement.dataset.theme = theme;
+        }
+      } catch (e) {
+        // Storage blocked: follow the system setting
+      }
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"

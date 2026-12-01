@@ -1,8 +1,8 @@
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 
+import AppFooter from "./AppFooter";
 import AppHeader from "./AppHeader";
 import Root from "../routes/Root";
-import About from "../routes/About";
 import NotFound from "./NotFound";
 import styles from "./App.module.css";
 
@@ -13,10 +13,15 @@ function App() {
       <main className={styles.main}>
         <Routes>
           <Route path="/" element={<Root />} />
-          <Route path="/about" element={<About />} />
+          {/* The About page became the How it works section */}
+          <Route
+            path="/about"
+            element={<Navigate to={{ pathname: "/", hash: "#how" }} replace />}
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
+      <AppFooter />
     </div>
   );
 }
