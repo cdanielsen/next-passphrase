@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full-bleed square so it works as both a regular and a maskable icon:
+       the die stays inside the 80% safe-zone circle. -->
+  <rect width="512" height="512" fill="#2b45d6"/>
+  <rect x="112" y="112" width="288" height="288" rx="64" fill="#ffffff"/>
+  <g fill="#2b45d6">
+    <circle cx="184" cy="184" r="27"/>
+    <circle cx="328" cy="184" r="27"/>
+    <circle cx="256" cy="256" r="27"/>
+    <circle cx="184" cy="328" r="27"/>
+    <circle cx="328" cy="328" r="27"/>
+  </g>
+</svg>

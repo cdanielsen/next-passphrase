@@ -7,6 +7,7 @@ Generates long, random passphrases that are easy to remember, with an optional A
 - Words are picked in your browser from the [EFF Large Wordlist](https://www.eff.org/dice). Choose 3–6 words; each length shows how long it would take to crack in the worst case (100 billion guesses a second). Each word adds about 12.9 bits. Every word shows the five dice rolls it matches on the EFF list.
 - The AI mnemonic is **off by default**. Your words leave the device only after you pick a style (Plain or McConaughey).
 - Light and dark mode follow your system setting, or pick one with the toggle in the header.
+- Installable as an app (PWA): add it to your home screen and it opens full screen, and works offline except for the mnemonic.
 
 Inspired by [xkcd 936](https://xkcd.com/936/).
 
@@ -42,6 +43,7 @@ AI mnemonic:
   - One column that scales with `clamp()`, plus a single 600px breakpoint for phone spacing
 - Fonts self-hosted via Fontsource: [Archivo](https://fonts.google.com/specimen/Archivo) (UI, wide uppercase titles) and [Martian Mono](https://fonts.google.com/specimen/Martian+Mono) (passphrase words)
 - Inline SVG icons (`src/components/icons.tsx`)
+- [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) for the web app manifest and a Workbox service worker that precaches the app (never `/api/`). The app icon's source is `design/app-icon.svg`; the PNGs in `public/icons/` are rendered from it at 512, 192 and 180 px (the 512 doubles as the maskable icon).
 - Netlify Functions (Node) + the `openai` SDK for the mnemonic
 - Vitest + Testing Library, ESLint (typescript-eslint strict), Prettier; a husky pre-commit hook lints and formats staged files
 
