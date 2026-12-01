@@ -24,7 +24,20 @@
         // Storage blocked: follow the system setting
       }
     </script>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover: full screen as a home screen app; the layout pads
+         itself with env(safe-area-inset-*) to clear the notch and home bar -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <!-- Home screen app (the manifest link is added by vite-plugin-pwa) -->
+    <!-- At the root, where iOS also looks for it by name when adding to the
+         home screen; without it iOS draws a letter from the title instead -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Passphrase" />
     <meta
       name="description"
       content="Generate a long, random passphrase that is easy to remember, with an optional AI-written mnemonic."

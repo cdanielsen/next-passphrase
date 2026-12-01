@@ -3,7 +3,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  padding-block: var(--space-5);
+  /* Clears the notch / status bar when opened from the home screen */
+  padding-top: calc(var(--space-5) + env(safe-area-inset-top, 0px));
+  padding-bottom: var(--space-5);
 }
 
 .brand {
