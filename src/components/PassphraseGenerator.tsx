@@ -1,10 +1,10 @@
 import { useState } from "react";
 
 import CopyButton from "./CopyButton";
+import CrackTimePicker from "./CrackTimePicker";
 import MnemonicPanel from "./MnemonicPanel";
-import SettingsPanel from "./SettingsPanel";
 import WordList from "./WordList";
-import { RefreshIcon } from "./icons";
+import { DieIcon } from "./icons";
 import { DEFAULT_MNEMONIC_CHOICE, type MnemonicChoice } from "./mnemonicModes";
 import { useMnemonic } from "../clients/mnemonic";
 import { useDebouncedCallback } from "../hooks/useDebouncedCallback";
@@ -20,30 +20,57 @@ import styles from "./PassphraseGenerator.module.css";
  */
 export const MNEMONIC_DEBOUNCE_MS = 1000;
 
+const newWords = (count: number) => generatePassphrase(count).split(" ");
+
+interface Words {
+  list: string[];
+  /** Index of the first freshly rolled word, for the roll animation. */
+  rollFrom: number;
+}
+
 const PassphraseGenerator = () => {
-  const [wordCount, setWordCount] = useState(DEFAULT_WORDS);
-  const [passphrase, setPassphrase] = useState(() =>
-    generatePassphrase(DEFAULT_WORDS),
-  );
+  const [words, setWords] = useState<Words>(() => ({
+    list: newWords(DEFAULT_WORDS),
+    rollFrom: 0,
+  }));
   const [choice, setChoice] = useState<MnemonicChoice>(DEFAULT_MNEMONIC_CHOICE);
+  const [copied, setCopied] = useState(false);
+
+  const passphrase = words.list.join(" ");
 
   const { mnemonic, error, isLoading, generate, reset } = useMnemonic();
-  const debounced = useDebouncedCallback((words: string, mode: AiMode) => {
-    void generate(words, mode);
+  const debounced = useDebouncedCallback((phrase: string, mode: AiMode) => {
+    void generate(phrase, mode);
   }, MNEMONIC_DEBOUNCE_MS);
 
-  const roll = (count: number) => {
-    const next = generatePassphrase(count);
-    setPassphrase(next);
+  const showWords = (next: Words) => {
+    setWords(next);
     if (choice !== "off") {
       reset();
-      debounced.run(next, choice);
+      debounced.run(next.list.join(" "), choice);
     }
   };
 
+  const roll = () => {
+    showWords({ list: newWords(words.list.length), rollFrom: 0 });
+  };
+
+  /**
+   * Adding words keeps the current ones and rolls only the new rows;
+   * removing drops words from the end. Either way every word stays an
+   * independent random pick, so the strength shown still holds.
+   */
   const changeWordCount = (count: number) => {
-    setWordCount(count);
-    roll(count);
+    const current = words.list;
+    if (count === current.length) return;
+    showWords(
+      count > current.length
+        ? {
+            list: [...current, ...newWords(count - current.length)],
+            rollFrom: current.length,
+          }
+        : { list: current.slice(0, count), rollFrom: count },
+    );
   };
 
   const changeChoice = (next: MnemonicChoice) => {
@@ -65,37 +92,41 @@ const PassphraseGenerator = () => {
   return (
     <div className={styles.layout}>
       <section className={styles.words} aria-label="Your passphrase">
-        <WordList words={passphrase.split(" ")} label="Your passphrase" />
-        <div className={styles.actions}>
-          <button
-            type="button"
-            className={ui.primary}
-            onClick={() => {
-              roll(wordCount);
-            }}
-          >
-            <RefreshIcon />
-            New passphrase
+        <WordList
+          words={words.list}
+          rollFrom={words.rollFrom}
+          label="Your passphrase"
+          flash={copied}
+        />
+        <div className={ui.buttonRow}>
+          <CopyButton
+            variant="primary"
+            textToCopy={passphrase}
+            ariaLabel="Copy passphrase"
+            onCopiedChange={setCopied}
+          />
+          <button type="button" className={ui.outline} onClick={roll}>
+            <DieIcon />
+            Roll again
           </button>
-          <CopyButton textToCopy={passphrase} ariaLabel="Copy passphrase" />
         </div>
       </section>
 
-      <aside className={styles.aside} aria-label="Settings and mnemonic">
-        <SettingsPanel
-          wordCount={wordCount}
-          onWordCountChange={changeWordCount}
-        />
-        <MnemonicPanel
-          choice={choice}
-          onChoiceChange={changeChoice}
-          mnemonic={mnemonic}
-          error={error}
-          isLoading={isLoading}
-          isPending={debounced.isPending}
-          onNewMnemonic={newMnemonic}
-        />
-      </aside>
+      <CrackTimePicker
+        wordCount={words.list.length}
+        onWordCountChange={changeWordCount}
+      />
+
+      <MnemonicPanel
+        choice={choice}
+        onChoiceChange={changeChoice}
+        words={words.list}
+        mnemonic={mnemonic}
+        error={error}
+        isLoading={isLoading}
+        isPending={debounced.isPending}
+        onNewMnemonic={newMnemonic}
+      />
     </div>
   );
 };

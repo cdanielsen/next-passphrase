@@ -1,38 +1,45 @@
-import { useTypedText } from "../hooks/useTypedText";
+import Dice from "./Dice";
+import { useRollingWords } from "../hooks/useRollingWords";
+import { DICE_PER_WORD, diceForWord } from "../lib/dice";
 import styles from "./WordList.module.css";
 
 interface WordListProps {
-  words: string[];
+  words: readonly string[];
+  /** Rows from this index on roll in; earlier rows stay put. */
+  rollFrom: number;
   /** Accessible name for the list. */
   label: string;
+  /** Briefly outline the card, e.g. after copying. */
+  flash?: boolean;
 }
 
-const TypedWords = ({ words, label }: WordListProps) => {
-  // Type the whole phrase in one pass, then split it back into rows so the
-  // rows keep their place while the words fill in.
-  const typed = useTypedText(words.join(" ")).split(" ");
+const BLANK_DICE = Array.from({ length: DICE_PER_WORD }, () => 1);
 
-  return (
-    <ol className={styles.list} aria-label={label}>
-      {words.map((word, i) => (
-        <li key={`${String(i)}-${word}`} className={styles.item}>
-          <span className={styles.number} aria-hidden="true">
-            {String(i + 1).padStart(2, "0")}
-          </span>
-          <span className={styles.word}>
-            <span className="visually-hidden">{word}</span>
-            <span aria-hidden="true">{typed[i] ?? ""}</span>
-          </span>
-        </li>
-      ))}
-    </ol>
-  );
+const RollingRows = ({ words, rollFrom }: Omit<WordListProps, "label">) => {
+  const rows = useRollingWords(words, rollFrom);
+
+  return rows.map(({ shown, rolling }, i) => (
+    <li key={`${String(i)}-${words[i]}`} className={styles.item}>
+      <Dice values={diceForWord(shown) ?? BLANK_DICE} />
+      <span className={styles.word} data-rolling={rolling || undefined}>
+        {/* Screen readers get the real word, never the shuffle */}
+        <span className="visually-hidden">{words[i]}</span>
+        <span aria-hidden="true">{shown}</span>
+      </span>
+    </li>
+  ));
 };
 
-/** The passphrase as a numbered list, typed out when it changes. */
-const WordList = (props: WordListProps) => (
-  // key restarts the typing animation for each new passphrase
-  <TypedWords key={props.words.join(" ")} {...props} />
+/** The passphrase as a card of words, each beside the dice roll it matches. */
+const WordList = ({ words, rollFrom, label, flash }: WordListProps) => (
+  <ol
+    className={styles.list}
+    aria-label={label}
+    data-flash={flash ? true : undefined}
+  >
+    {/* key restarts the roll for each new set of words */}
+    <RollingRows key={words.join(" ")} words={words} rollFrom={rollFrom} />
+  </ol>
 );
 
 export default WordList;

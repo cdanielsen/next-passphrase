@@ -1,0 +1,32 @@
+.dice {
+  flex-shrink: 0;
+  display: flex;
+  gap: var(--space-1);
+}
+
+.die {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+
+.face {
+  fill: var(--color-die-face);
+  stroke: var(--color-die-ink);
+  stroke-width: 1.5;
+}
+
+.pip {
+  fill: var(--color-die-ink);
+}
+
+@media (max-width: 600px) {
+  .dice {
+    gap: 3px;
+  }
+
+  .die {
+    width: 13px;
+    height: 13px;
+  }
+}

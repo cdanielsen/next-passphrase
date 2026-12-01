@@ -1,41 +1,59 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import AppHeader from "./AppHeader";
 
-afterEach(cleanup);
+beforeEach(() => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({ matches: false, media: query })),
+  );
+});
 
-const renderAt = (path: string) =>
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  vi.unstubAllGlobals();
+  delete document.documentElement.dataset.theme;
+});
+
+const renderHeader = () =>
   render(
-    <MemoryRouter initialEntries={[path]}>
+    <MemoryRouter>
       <AppHeader />
     </MemoryRouter>,
   );
 
-it("renders the app name as the only h1", () => {
-  renderAt("/");
-  expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-  expect(screen.getByRole("heading", { name: "Next Passphrase" })).toBeTruthy();
+it("leaves the page's h1 to the page", () => {
+  renderHeader();
+  expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
+  expect(
+    screen.getByRole("link", { name: "Next Passphrase" }).getAttribute("href"),
+  ).toBe("/");
 });
 
-it.each([
-  ["/", "Generator"],
-  ["/about", "About"],
-])("marks the current page at %s", (path, current) => {
-  renderAt(path);
-  const nav = screen.getByRole("navigation", { name: "Main" });
-  const active = nav.querySelectorAll('[aria-current="page"]');
-  expect(active).toHaveLength(1);
-  expect(active.item(0).textContent).toBe(current);
-});
-
-it("links to the source on GitHub", () => {
-  renderAt("/");
+it("links to How it works and the source on GitHub", () => {
+  renderHeader();
+  expect(
+    screen.getByRole("link", { name: "How it works" }).getAttribute("href"),
+  ).toBe("/#how");
   expect(
     screen
       .getByRole("link", { name: "Source code on GitHub" })
       .getAttribute("href"),
   ).toBe("https://github.com/cdanielsen/next-long-pass");
+});
+
+it("switches the theme and remembers the choice", () => {
+  renderHeader();
+
+  fireEvent.click(screen.getByRole("button", { name: "Switch to dark mode" }));
+
+  expect(document.documentElement.dataset.theme).toBe("dark");
+  expect(localStorage.getItem("theme")).toBe("dark");
+  expect(
+    screen.getByRole("button", { name: "Switch to light mode" }),
+  ).toBeTruthy();
 });

@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import PassphraseGenerator, {
   MNEMONIC_DEBOUNCE_MS,
 } from "./PassphraseGenerator";
-import { DEFAULT_WORDS, MAX_WORDS } from "../../shared/passphrase";
+import { DEFAULT_WORDS } from "../../shared/passphrase";
 
 interface RequestBody {
   passphrase: string;
@@ -42,13 +42,20 @@ const shownPassphrase = () =>
     .join(" ");
 
 const findMnemonic = (text: string) =>
-  screen.findByText(text, { selector: "blockquote .visually-hidden" });
+  screen.findByText(
+    (_, el) => el?.tagName === "BLOCKQUOTE" && el.textContent === text,
+  );
 
 const button = (name: string) => screen.getByRole("button", { name });
 const radio = (name: string) => screen.getByRole("radio", { name });
+const wordCountOption = (count: number) =>
+  within(screen.getByRole("group", { name: "Number of words" })).getByRole(
+    "button",
+    { name: new RegExp(`^${String(count)} words `) },
+  );
 
 beforeEach(() => {
-  // jsdom lacks matchMedia (used by the typing animation's reduced-motion check)
+  // jsdom lacks matchMedia (used by the roll animation's reduced-motion check)
   vi.stubGlobal(
     "matchMedia",
     vi.fn((query: string) => ({ matches: false, media: query })),
@@ -83,7 +90,8 @@ describe("PassphraseGenerator", () => {
 
     expect(shownPassphrase().split(" ")).toHaveLength(DEFAULT_WORDS);
     expect(radio("Off")).toHaveProperty("checked", true);
-    expect(screen.getByText("64.6 bits · strong")).toBeTruthy();
+    expect(wordCountOption(5).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText("Strong enough for most accounts.")).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -91,7 +99,7 @@ describe("PassphraseGenerator", () => {
     render(<PassphraseGenerator />);
     const first = shownPassphrase();
 
-    fireEvent.click(button("New passphrase"));
+    fireEvent.click(button("Roll again"));
 
     expect(shownPassphrase()).not.toBe(first);
     expect(fetchMock).not.toHaveBeenCalled();
@@ -101,7 +109,7 @@ describe("PassphraseGenerator", () => {
     render(<PassphraseGenerator />);
     const passphrase = shownPassphrase();
 
-    fireEvent.click(radio("Standard"));
+    fireEvent.click(radio("Plain"));
 
     expect(requestBodies()).toEqual([{ passphrase, mode: "standard" }]);
     expect(fetchMock.mock.calls[0][0]).toBe("/api/mnemonic");
@@ -112,7 +120,7 @@ describe("PassphraseGenerator", () => {
     render(<PassphraseGenerator />);
     const passphrase = shownPassphrase();
 
-    fireEvent.click(radio("Standard"));
+    fireEvent.click(radio("Plain"));
     fireEvent.click(radio("McConaughey"));
 
     expect(requestBodies()).toEqual([
@@ -123,15 +131,15 @@ describe("PassphraseGenerator", () => {
 
   it("waits for re-rolling to stop, then requests once for the final words", () => {
     render(<PassphraseGenerator />);
-    fireEvent.click(radio("Standard"));
+    fireEvent.click(radio("Plain"));
     fetchMock.mockClear();
     vi.useFakeTimers();
 
-    fireEvent.click(button("New passphrase"));
-    fireEvent.click(button("New passphrase"));
-    fireEvent.click(button("New passphrase"));
+    fireEvent.click(button("Roll again"));
+    fireEvent.click(button("Roll again"));
+    fireEvent.click(button("Roll again"));
     const final = shownPassphrase();
-    expect(screen.getByText("Waiting for settled passphrase…")).toBeTruthy();
+    expect(screen.getByText("Writing one once you stop rolling…")).toBeTruthy();
 
     act(() => {
       vi.advanceTimersByTime(MNEMONIC_DEBOUNCE_MS - 1);
@@ -146,46 +154,72 @@ describe("PassphraseGenerator", () => {
 
   it("drops a pending request when switched off", () => {
     render(<PassphraseGenerator />);
-    fireEvent.click(radio("Standard"));
+    fireEvent.click(radio("Plain"));
     fetchMock.mockClear();
     vi.useFakeTimers();
 
-    fireEvent.click(button("New passphrase"));
+    fireEvent.click(button("Roll again"));
     fireEvent.click(radio("Off"));
     act(() => {
       vi.advanceTimersByTime(MNEMONIC_DEBOUNCE_MS * 2);
     });
 
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(screen.queryByText(/Waiting for settled/)).toBeNull();
+    expect(screen.queryByText(/once you stop rolling/)).toBeNull();
   });
 
   it("writes a new mnemonic for the same words on request", async () => {
     render(<PassphraseGenerator />);
     const passphrase = shownPassphrase();
-    fireEvent.click(radio("Standard"));
+    fireEvent.click(radio("Plain"));
     await findMnemonic(`Mnemonic for ${passphrase}`);
 
-    fireEvent.click(button("New mnemonic"));
+    fireEvent.click(button("Write another"));
 
     expect(requestBodies()[1]).toEqual({ passphrase, mode: "standard" });
     expect(shownPassphrase()).toBe(passphrase);
   });
 
-  it("changes the word count, rerolls and updates the strength", () => {
+  it("adds words without rerolling the ones already shown", () => {
+    render(<PassphraseGenerator />);
+    const first = shownPassphrase();
+
+    fireEvent.click(wordCountOption(6));
+
+    const words = shownPassphrase().split(" ");
+    expect(words).toHaveLength(6);
+    expect(words.slice(0, DEFAULT_WORDS).join(" ")).toBe(first);
+    expect(wordCountOption(6).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText(/^Very strong\./)).toBeTruthy();
+  });
+
+  it("removes words from the end", () => {
+    render(<PassphraseGenerator />);
+    const first = shownPassphrase().split(" ");
+
+    fireEvent.click(wordCountOption(3));
+
+    expect(shownPassphrase().split(" ")).toEqual(first.slice(0, 3));
+    expect(screen.getByText("Too short. Add a word or two.")).toBeTruthy();
+  });
+
+  it("shows how long each length takes to crack", () => {
     render(<PassphraseGenerator />);
 
-    fireEvent.click(button("More words"));
-    expect(shownPassphrase().split(" ")).toHaveLength(MAX_WORDS);
-    expect(screen.getByText("77.5 bits · strong")).toBeTruthy();
-    expect(button("More words")).toHaveProperty("disabled", true);
+    expect(wordCountOption(3).textContent).toBe("3 words 5 seconds");
+    expect(wordCountOption(6).textContent).toBe("6 words 70,000 years");
+  });
 
-    fireEvent.click(button("Fewer words"));
-    fireEvent.click(button("Fewer words"));
-    fireEvent.click(button("Fewer words"));
-    expect(shownPassphrase().split(" ")).toHaveLength(3);
-    expect(screen.getByText("38.8 bits · weak")).toBeTruthy();
-    expect(button("Fewer words")).toHaveProperty("disabled", true);
+  it("highlights the passphrase words inside the mnemonic", async () => {
+    render(<PassphraseGenerator />);
+    const words = shownPassphrase().split(" ");
+
+    fireEvent.click(radio("Plain"));
+    const quote = await findMnemonic(`Mnemonic for ${words.join(" ")}`);
+
+    expect(
+      Array.from(quote.querySelectorAll("mark"), (m) => m.textContent),
+    ).toEqual(words);
   });
 
   it("copies the passphrase and confirms it", async () => {
@@ -203,7 +237,7 @@ describe("PassphraseGenerator", () => {
     );
     render(<PassphraseGenerator />);
 
-    fireEvent.click(radio("Standard"));
+    fireEvent.click(radio("Plain"));
 
     const alert = await screen.findByRole("alert");
     // No "Please try again" when retrying won't help
@@ -217,7 +251,7 @@ describe("PassphraseGenerator", () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
     render(<PassphraseGenerator />);
 
-    fireEvent.click(radio("Standard"));
+    fireEvent.click(radio("Plain"));
 
     expect((await screen.findByRole("alert")).textContent).toContain(
       "Couldn't reach the server. Check your connection and try again.",
