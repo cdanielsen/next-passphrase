@@ -13,7 +13,7 @@ export default defineConfig({
       // page keeps running and the next launch gets the new version, so
       // nobody loses the words on screen to a surprise reload
       registerType: "autoUpdate",
-      includeAssets: ["favicon.svg", "icons/apple-touch-icon.png"],
+      includeAssets: ["favicon.svg", "apple-touch-icon.png"],
       manifest: {
         name: "Next Passphrase",
         short_name: "Passphrase",

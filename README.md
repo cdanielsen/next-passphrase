@@ -43,7 +43,7 @@ AI mnemonic:
   - One column that scales with `clamp()`, plus a single 600px breakpoint for phone spacing
 - Fonts self-hosted via Fontsource: [Archivo](https://fonts.google.com/specimen/Archivo) (UI, wide uppercase titles) and [Martian Mono](https://fonts.google.com/specimen/Martian+Mono) (passphrase words)
 - Inline SVG icons (`src/components/icons.tsx`)
-- [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) for the web app manifest and a Workbox service worker that precaches the app (never `/api/`). The app icon's source is `design/app-icon.svg`; the PNGs in `public/icons/` are rendered from it at 512, 192 and 180 px (the 512 doubles as the maskable icon).
+- [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) for the web app manifest and a Workbox service worker that precaches the app (never `/api/`). The app icon's source is `design/app-icon.svg`; the PNGs are rendered from it: `public/icons/` at 512 and 192 px (the 512 doubles as the maskable icon), and the 180 px `public/apple-touch-icon.png` for iOS, which stays at the root where iOS looks for it.
 - Netlify Functions (Node) + the `openai` SDK for the mnemonic
 - Vitest + Testing Library, ESLint (typescript-eslint strict), Prettier; a husky pre-commit hook lints and formats staged files
 
