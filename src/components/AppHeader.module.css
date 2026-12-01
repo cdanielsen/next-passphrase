@@ -4,7 +4,7 @@
   justify-content: space-between;
   gap: var(--space-4);
   /* Clears the notch / status bar when opened from the home screen */
-  padding-top: max(var(--space-5), env(safe-area-inset-top, 0px));
+  padding-top: calc(var(--space-5) + env(safe-area-inset-top, 0px));
   padding-bottom: var(--space-5);
 }
 

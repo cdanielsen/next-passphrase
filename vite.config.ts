@@ -11,7 +11,10 @@ export default defineConfig({
     VitePWA({
       // A new deploy's service worker takes over in the background; the open
       // page keeps running and the next launch gets the new version, so
-      // nobody loses the words on screen to a surprise reload
+      // nobody loses the words on screen to a surprise reload. That holds
+      // because registration is the generated registerSW.js, which only
+      // registers the worker: don't import virtual:pwa-register, whose
+      // autoUpdate helper reloads open pages when the new worker takes over.
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg", "apple-touch-icon.png"],
       manifest: {
