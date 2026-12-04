@@ -7,6 +7,7 @@ import {
   screen,
   within,
 } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import PassphraseGenerator, {
@@ -40,6 +41,13 @@ const shownPassphrase = () =>
     .getAllByRole("listitem")
     .map((li) => li.querySelector(".visually-hidden")?.textContent ?? "")
     .join(" ");
+
+const renderGenerator = () =>
+  render(
+    <MemoryRouter>
+      <PassphraseGenerator />
+    </MemoryRouter>,
+  );
 
 const findMnemonic = (text: string) =>
   screen.findByText(
@@ -88,7 +96,7 @@ afterEach(() => {
 
 describe("PassphraseGenerator", () => {
   it("shows a passphrase on load without contacting the AI", () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
 
     expect(shownPassphrase().split(" ")).toHaveLength(DEFAULT_WORDS);
     expect(radio("Off")).toHaveProperty("checked", true);
@@ -98,7 +106,7 @@ describe("PassphraseGenerator", () => {
   });
 
   it("rolls new words locally while the mnemonic is off", () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
     const first = shownPassphrase();
 
     fireEvent.click(button("Roll again"));
@@ -108,7 +116,7 @@ describe("PassphraseGenerator", () => {
   });
 
   it("describes what each mnemonic option does", () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
     const description = (name: string) =>
       document.getElementById(
         radio(name).getAttribute("aria-describedby") ?? "",
@@ -119,7 +127,7 @@ describe("PassphraseGenerator", () => {
   });
 
   it("requests a mnemonic for the current words as soon as a style is picked", async () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
     const passphrase = shownPassphrase();
 
     fireEvent.click(radio("Plain"));
@@ -130,7 +138,7 @@ describe("PassphraseGenerator", () => {
   });
 
   it("rewrites the mnemonic right away when the style changes", () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
     const passphrase = shownPassphrase();
 
     fireEvent.click(radio("Plain"));
@@ -143,7 +151,7 @@ describe("PassphraseGenerator", () => {
   });
 
   it("waits for re-rolling to stop, then requests once for the final words", () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
     fireEvent.click(radio("Plain"));
     fetchMock.mockClear();
     vi.useFakeTimers();
@@ -166,7 +174,7 @@ describe("PassphraseGenerator", () => {
   });
 
   it("drops a pending request when switched off", () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
     fireEvent.click(radio("Plain"));
     fetchMock.mockClear();
     vi.useFakeTimers();
@@ -182,7 +190,7 @@ describe("PassphraseGenerator", () => {
   });
 
   it("writes a new mnemonic for the same words on request", async () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
     const passphrase = shownPassphrase();
     fireEvent.click(radio("Plain"));
     await findMnemonic(`Mnemonic for ${passphrase}`);
@@ -194,7 +202,7 @@ describe("PassphraseGenerator", () => {
   });
 
   it("adds words without rerolling the ones already shown", () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
     const first = shownPassphrase();
 
     setWordCount(6);
@@ -207,7 +215,7 @@ describe("PassphraseGenerator", () => {
   });
 
   it("removes words from the end", () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
     const first = shownPassphrase().split(" ");
 
     setWordCount(3);
@@ -217,7 +225,7 @@ describe("PassphraseGenerator", () => {
   });
 
   it("rerolls a single word and leaves the rest alone", () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
     const first = shownPassphrase().split(" ");
 
     fireEvent.click(button(`Reroll ${first[1]}`));
@@ -233,7 +241,7 @@ describe("PassphraseGenerator", () => {
   });
 
   it("removes a single word and updates the strength", () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
     const first = shownPassphrase().split(" ");
 
     fireEvent.click(button(`Remove ${first[2]}`));
@@ -246,7 +254,7 @@ describe("PassphraseGenerator", () => {
   });
 
   it("won't remove words below the minimum", () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
     setWordCount(3);
     const first = shownPassphrase().split(" ");
 
@@ -258,7 +266,7 @@ describe("PassphraseGenerator", () => {
   });
 
   it("asks for a new mnemonic after a word is rerolled", () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
     fireEvent.click(radio("Plain"));
     fetchMock.mockClear();
     vi.useFakeTimers();
@@ -274,7 +282,7 @@ describe("PassphraseGenerator", () => {
   });
 
   it("says how long the chosen length takes to crack", () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
     expect(crackSentence()).toBe(
       "At 100 billion guesses a second, these 5 words take 9 years to crack.",
     );
@@ -291,8 +299,23 @@ describe("PassphraseGenerator", () => {
     expect(wordCountSlider().getAttribute("aria-valuetext")).toBe("6 words");
   });
 
+  it("links each claim to its part of How it works", () => {
+    renderGenerator();
+
+    expect(
+      screen
+        .getByRole("link", { name: "Why 100 billion?" })
+        .getAttribute("href"),
+    ).toBe("/about#crack");
+    expect(
+      screen
+        .getByRole("link", { name: "What gets sent, and where" })
+        .getAttribute("href"),
+    ).toBe("/about#privacy");
+  });
+
   it("highlights the passphrase words inside the mnemonic", async () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
     const words = shownPassphrase().split(" ");
 
     fireEvent.click(radio("Plain"));
@@ -304,7 +327,7 @@ describe("PassphraseGenerator", () => {
   });
 
   it("copies the passphrase and confirms it", async () => {
-    render(<PassphraseGenerator />);
+    renderGenerator();
 
     fireEvent.click(button("Copy passphrase"));
 
@@ -316,7 +339,7 @@ describe("PassphraseGenerator", () => {
     fetchMock.mockResolvedValue(
       jsonResponse(503, { error: "AI mnemonics are unavailable right now." }),
     );
-    render(<PassphraseGenerator />);
+    renderGenerator();
 
     fireEvent.click(radio("Plain"));
 
@@ -330,7 +353,7 @@ describe("PassphraseGenerator", () => {
 
   it("explains network failures", async () => {
     fetchMock.mockRejectedValue(new TypeError("Failed to fetch"));
-    render(<PassphraseGenerator />);
+    renderGenerator();
 
     fireEvent.click(radio("Plain"));
 

@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+
 import { REPO_URL } from "./AppHeader";
 import styles from "./AppFooter.module.css";
 
@@ -10,6 +12,7 @@ const AppFooter = () => (
     <span>
       Inspired by <a href="https://xkcd.com/936/">xkcd 936</a>
     </span>
+    <Link to="/about">How it works</Link>
     <a href={REPO_URL}>Source on GitHub</a>
   </footer>
 );

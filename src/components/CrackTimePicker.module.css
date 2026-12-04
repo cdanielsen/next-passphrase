@@ -107,6 +107,13 @@
   font-weight: 800;
 }
 
+/* The result, and the link that explains its assumption */
+.explained {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
 .result {
   display: flex;
   flex-direction: column;

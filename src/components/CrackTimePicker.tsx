@@ -1,6 +1,7 @@
 import { useId, type CSSProperties } from "react";
+import { Link } from "react-router";
 
-import { crackTimeLabel, GUESSES_PER_SECOND } from "../lib/crackTime";
+import { crackTimeLabel, GUESSES_PER_SECOND_LABEL } from "../lib/crackTime";
 import { entropyBits, entropyStrength } from "../lib/passphrase";
 import { MAX_WORDS, MIN_WORDS } from "../../shared/passphrase";
 import ui from "../styles/ui.module.css";
@@ -18,9 +19,6 @@ const VERDICTS: Record<number, string> = {
   5: "Strong enough for most accounts.",
   6: "Very strong. Good for a password manager's master password.",
 };
-
-/** "100 billion", from the rate the crack times assume. */
-const RATE = `${(GUESSES_PER_SECOND / 1e9).toLocaleString("en-US")} billion`;
 
 /** Where `count` sits along the slider, from 0 to 1. */
 const position = (count: number) =>
@@ -77,15 +75,21 @@ const CrackTimePicker = ({
         </div>
       </div>
 
-      <div className={styles.result} aria-live="polite">
-        <p className={styles.sentence}>
-          At {RATE} guesses a second, these {wordCount} words take{" "}
-          <strong className={styles.time}>{crackTimeLabel(wordCount)}</strong>{" "}
-          to crack.
-        </p>
-        <p className={styles.verdict} data-strength={strength}>
-          {VERDICTS[wordCount]}
-        </p>
+      <div className={styles.explained}>
+        <div className={styles.result} aria-live="polite">
+          <p className={styles.sentence}>
+            At {GUESSES_PER_SECOND_LABEL} guesses a second, these {wordCount}{" "}
+            words take{" "}
+            <strong className={styles.time}>{crackTimeLabel(wordCount)}</strong>{" "}
+            to crack.
+          </p>
+          <p className={styles.verdict} data-strength={strength}>
+            {VERDICTS[wordCount]}
+          </p>
+        </div>
+        <Link to="/about#crack" className={ui.moreLink}>
+          Why {GUESSES_PER_SECOND_LABEL}?<span aria-hidden="true"> →</span>
+        </Link>
       </div>
     </section>
   );

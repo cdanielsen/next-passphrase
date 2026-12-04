@@ -1,8 +1,6 @@
-import { useEffect } from "react";
 import { ErrorBoundary } from "react-error-boundary";
-import { useLocation } from "react-router";
+import { Navigate, useLocation } from "react-router";
 
-import HowItWorks from "../components/HowItWorks";
 import PassphraseGenerator from "../components/PassphraseGenerator";
 import ServerError from "../components/ServerError";
 import styles from "./Root.module.css";
@@ -10,11 +8,8 @@ import styles from "./Root.module.css";
 const Home = () => {
   const { hash } = useLocation();
 
-  // Arriving from another page (or /about) with #how: the browser looked for
-  // the section before React rendered it, so scroll once it exists
-  useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
-  }, [hash]);
+  // How it works was a section here (/#how) before it moved to /about
+  if (hash === "#how") return <Navigate to="/about" replace />;
 
   return (
     <div className={styles.home}>
@@ -28,7 +23,6 @@ const Home = () => {
         </p>
       </section>
       <PassphraseGenerator />
-      <HowItWorks />
     </div>
   );
 };

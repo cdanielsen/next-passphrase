@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { Link } from "react-router";
 
 import CopyButton from "./CopyButton";
 import MnemonicErrorAlert from "./MnemonicErrorAlert";
@@ -83,6 +84,10 @@ const MnemonicPanel = ({
           </label>
         ))}
       </fieldset>
+      <Link to="/about#privacy" className={ui.moreLink}>
+        What gets sent, and where
+        <span aria-hidden="true"> →</span>
+      </Link>
 
       {isOn && (
         <div className={styles.body}>

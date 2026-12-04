@@ -25,10 +25,6 @@
   color: var(--color-muted);
 }
 
-.home > :last-child {
-  margin-top: 104px;
-}
-
 @media (max-width: 600px) {
   .hero {
     padding-block: var(--space-8) 36px;

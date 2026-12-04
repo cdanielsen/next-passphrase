@@ -11,6 +11,19 @@
   color: var(--color-muted);
 }
 
+/* A small "learn more" link to the matching part of the About page */
+.moreLink {
+  align-self: flex-start;
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.moreLink:hover {
+  text-decoration: underline;
+}
+
 /* Two equal buttons that fill the column, under the words and the mnemonic */
 .buttonRow {
   display: grid;

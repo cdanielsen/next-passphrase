@@ -55,7 +55,7 @@ src/
   clients/mnemonic fetchMnemonic + useMnemonic (calls /api/mnemonic)
   hooks/           useRollingWords (dice-roll animation), useDebouncedCallback
   lib/             passphrase generation + entropy, dice, crack time, mnemonic highlighting, theme, EFF wordlist
-  routes/          Home page (Root); /about redirects to its How it works section
+  routes/          Home page (Root) and How it works (About, at /about)
   styles/          tokens, global styles, shared UI classes
 netlify/functions/mnemonic/
   index.ts         handler + Netlify config (path, rate limit)
