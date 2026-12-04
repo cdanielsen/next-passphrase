@@ -12,3 +12,10 @@ export const MNEMONIC_CHOICE_LABELS: Record<MnemonicChoice, string> = {
   standard: "Plain",
   mcconaughey: "McConaughey",
 };
+
+/** One line under each option: what picking it does. */
+export const MNEMONIC_CHOICE_DESCRIPTIONS: Record<MnemonicChoice, string> = {
+  off: "Nothing leaves your device",
+  standard: "A short, simple sentence",
+  mcconaughey: "Alright, alright, alright",
+};

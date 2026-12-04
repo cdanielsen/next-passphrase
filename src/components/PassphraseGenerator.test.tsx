@@ -107,6 +107,17 @@ describe("PassphraseGenerator", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("describes what each mnemonic option does", () => {
+    render(<PassphraseGenerator />);
+    const description = (name: string) =>
+      document.getElementById(
+        radio(name).getAttribute("aria-describedby") ?? "",
+      )?.textContent;
+
+    expect(description("Off")).toBe("Nothing leaves your device");
+    expect(description("Plain")).toBe("A short, simple sentence");
+  });
+
   it("requests a mnemonic for the current words as soon as a style is picked", async () => {
     render(<PassphraseGenerator />);
     const passphrase = shownPassphrase();

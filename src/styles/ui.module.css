@@ -32,6 +32,11 @@
   white-space: nowrap;
 }
 
+/* Icons keep their size when a label is long for the button */
+.button svg {
+  flex: none;
+}
+
 .primary {
   composes: button;
   border: 0;
