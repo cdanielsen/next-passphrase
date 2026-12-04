@@ -46,14 +46,30 @@ describe("useRollingWords", () => {
     expect(result.current.some((w) => w.rolling)).toBe(false);
   });
 
-  it("leaves rows before `from` alone", () => {
+  it("rolls only the given rows", () => {
     stubReducedMotion(false);
-    const { result } = renderHook(() => useRollingWords(WORDS, 2));
+    const { result } = renderHook(() => useRollingWords(WORDS, [2]));
     expect(result.current.map((w) => w.rolling)).toEqual([false, false, true]);
     expect(result.current.slice(0, 2).map((w) => w.shown)).toEqual([
       "canola",
       "nest",
     ]);
+  });
+
+  it("restarts the roll when new words come in", () => {
+    stubReducedMotion(false);
+    const { result, rerender } = renderHook(
+      ({ words, roll }) => useRollingWords(words, roll),
+      { initialProps: { words: WORDS, roll: [] as number[] } },
+    );
+    expect(result.current.some((w) => w.rolling)).toBe(false);
+
+    const next = ["canola", "fable", "doze"];
+    rerender({ words: next, roll: [1] });
+    expect(result.current.map((w) => w.rolling)).toEqual([false, true, false]);
+
+    advanceFrames(3);
+    expect(result.current.map((w) => w.shown)).toEqual(next);
   });
 
   it("shows the words at once with reduced motion", () => {

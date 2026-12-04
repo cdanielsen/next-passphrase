@@ -203,6 +203,63 @@ describe("PassphraseGenerator", () => {
     expect(screen.getByText("Too short. Add a word or two.")).toBeTruthy();
   });
 
+  it("rerolls a single word and leaves the rest alone", () => {
+    render(<PassphraseGenerator />);
+    const first = shownPassphrase().split(" ");
+
+    fireEvent.click(button(`Reroll ${first[1]}`));
+
+    const words = shownPassphrase().split(" ");
+    expect(words).toHaveLength(first.length);
+    expect(words.filter((_, i) => i !== 1)).toEqual(
+      first.filter((_, i) => i !== 1),
+    );
+    expect(
+      screen.getByText(`Replaced ${first[1]} with ${words[1]}`),
+    ).toBeTruthy();
+  });
+
+  it("removes a single word and updates the strength", () => {
+    render(<PassphraseGenerator />);
+    const first = shownPassphrase().split(" ");
+
+    fireEvent.click(button(`Remove ${first[2]}`));
+
+    expect(shownPassphrase().split(" ")).toEqual(
+      first.filter((_, i) => i !== 2),
+    );
+    expect(wordCountOption(4).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText(`Removed ${first[2]}`)).toBeTruthy();
+  });
+
+  it("won't remove words below the minimum", () => {
+    render(<PassphraseGenerator />);
+    fireEvent.click(wordCountOption(3));
+    const first = shownPassphrase().split(" ");
+
+    const remove = button(`Remove ${first[0]}`);
+    expect(remove.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(remove);
+
+    expect(shownPassphrase().split(" ")).toEqual(first);
+  });
+
+  it("asks for a new mnemonic after a word is rerolled", () => {
+    render(<PassphraseGenerator />);
+    fireEvent.click(radio("Plain"));
+    fetchMock.mockClear();
+    vi.useFakeTimers();
+
+    fireEvent.click(button(`Reroll ${shownPassphrase().split(" ")[0]}`));
+    act(() => {
+      vi.advanceTimersByTime(MNEMONIC_DEBOUNCE_MS);
+    });
+
+    expect(requestBodies()).toEqual([
+      { passphrase: shownPassphrase(), mode: "standard" },
+    ]);
+  });
+
   it("shows how long each length takes to crack", () => {
     render(<PassphraseGenerator />);
 

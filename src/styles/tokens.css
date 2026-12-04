@@ -24,6 +24,8 @@
   --color-on-highlight: #151a2d;
   --color-danger-bg: #fbe4e0;
   --color-danger-ink: #8a1f12;
+  --color-danger: #c43a26;
+  --color-on-danger: #ffffff;
 
   /* Type */
   --font-sans:
@@ -76,6 +78,8 @@
     --color-die-ink: #8ea0ff;
     --color-danger-bg: #3a1f22;
     --color-danger-ink: #f6c2c4;
+    --color-danger: #f28b7e;
+    --color-on-danger: #0f1220;
   }
 }
 
@@ -95,4 +99,6 @@
   --color-die-ink: #8ea0ff;
   --color-danger-bg: #3a1f22;
   --color-danger-ink: #f6c2c4;
+  --color-danger: #f28b7e;
+  --color-on-danger: #0f1220;
 }
