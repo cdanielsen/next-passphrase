@@ -9,7 +9,7 @@ import { DEFAULT_MNEMONIC_CHOICE, type MnemonicChoice } from "./mnemonicModes";
 import { useMnemonic } from "../clients/mnemonic";
 import { useDebouncedCallback } from "../hooks/useDebouncedCallback";
 import { generatePassphrase } from "../lib/passphrase";
-import { DEFAULT_WORDS } from "../../shared/passphrase";
+import { DEFAULT_WORDS, MIN_WORDS } from "../../shared/passphrase";
 import type { AiMode } from "../../shared/api";
 import ui from "../styles/ui.module.css";
 import styles from "./PassphraseGenerator.module.css";
@@ -24,17 +24,20 @@ const newWords = (count: number) => generatePassphrase(count).split(" ");
 
 interface Words {
   list: string[];
-  /** Index of the first freshly rolled word, for the roll animation. */
-  rollFrom: number;
+  /** Freshly rolled rows, for the roll animation; all of them if left out. */
+  roll?: number[];
 }
+
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from }, (_, i) => from + i);
 
 const PassphraseGenerator = () => {
   const [words, setWords] = useState<Words>(() => ({
     list: newWords(DEFAULT_WORDS),
-    rollFrom: 0,
   }));
   const [choice, setChoice] = useState<MnemonicChoice>(DEFAULT_MNEMONIC_CHOICE);
   const [copied, setCopied] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
 
   const passphrase = words.list.join(" ");
 
@@ -52,7 +55,25 @@ const PassphraseGenerator = () => {
   };
 
   const roll = () => {
-    showWords({ list: newWords(words.list.length), rollFrom: 0 });
+    showWords({ list: newWords(words.list.length) });
+  };
+
+  /**
+   * Swapping a word you dislike for a fresh random one costs almost nothing:
+   * the new word is still an independent pick from all 7,776, and passing on
+   * a handful of words narrows the field by only a few choices.
+   */
+  const rerollWord = (index: number) => {
+    const [word] = newWords(1);
+    const list = words.list.map((w, i) => (i === index ? word : w));
+    showWords({ list, roll: [index] });
+    setAnnouncement(`Replaced ${words.list[index]} with ${word}`);
+  };
+
+  const removeWord = (index: number) => {
+    if (words.list.length <= MIN_WORDS) return;
+    showWords({ list: words.list.filter((_, i) => i !== index), roll: [] });
+    setAnnouncement(`Removed ${words.list[index]}`);
   };
 
   /**
@@ -67,9 +88,9 @@ const PassphraseGenerator = () => {
       count > current.length
         ? {
             list: [...current, ...newWords(count - current.length)],
-            rollFrom: current.length,
+            roll: range(current.length, count),
           }
-        : { list: current.slice(0, count), rollFrom: count },
+        : { list: current.slice(0, count), roll: [] },
     );
   };
 
@@ -94,10 +115,16 @@ const PassphraseGenerator = () => {
       <section className={styles.words} aria-label="Your passphrase">
         <WordList
           words={words.list}
-          rollFrom={words.rollFrom}
+          roll={words.roll}
           label="Your passphrase"
           flash={copied}
+          onReroll={rerollWord}
+          onRemove={removeWord}
+          canRemove={words.list.length > MIN_WORDS}
         />
+        <p className="visually-hidden" aria-live="polite">
+          {announcement}
+        </p>
         <div className={ui.buttonRow}>
           <CopyButton
             variant="primary"

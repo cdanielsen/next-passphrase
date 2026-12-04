@@ -4,7 +4,7 @@
 
 Generates long, random passphrases that are easy to remember, with an optional AI-written sentence (a mnemonic) to help them stick.
 
-- Words are picked in your browser from the [EFF Large Wordlist](https://www.eff.org/dice). Choose 3–6 words; each length shows how long it would take to crack in the worst case (100 billion guesses a second). Each word adds about 12.9 bits. Every word shows the five dice rolls it matches on the EFF list.
+- Words are picked in your browser from the [EFF Large Wordlist](https://www.eff.org/dice). Choose 3–6 words with a slider, which says how long that many would take to crack in the worst case (100 billion guesses a second). Each word adds about 12.9 bits. Every word shows the five dice rolls it matches on the EFF list.
 - The AI mnemonic is **off by default**. Your words leave the device only after you pick a style (Plain or McConaughey).
 - Light and dark mode follow your system setting, or pick one with the toggle in the header.
 - Installable as an app (PWA): add it to your home screen and it opens full screen, and works offline except for the mnemonic.
@@ -55,7 +55,7 @@ src/
   clients/mnemonic fetchMnemonic + useMnemonic (calls /api/mnemonic)
   hooks/           useRollingWords (dice-roll animation), useDebouncedCallback
   lib/             passphrase generation + entropy, dice, crack time, mnemonic highlighting, theme, EFF wordlist
-  routes/          Home page (Root); /about redirects to its How it works section
+  routes/          Home page (Root) and How it works (About, at /about)
   styles/          tokens, global styles, shared UI classes
 netlify/functions/mnemonic/
   index.ts         handler + Netlify config (path, rate limit)

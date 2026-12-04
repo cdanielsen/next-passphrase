@@ -38,12 +38,12 @@ it("links to How it works and the source on GitHub", () => {
   renderHeader();
   expect(
     screen.getByRole("link", { name: "How it works" }).getAttribute("href"),
-  ).toBe("/#how");
+  ).toBe("/about");
   expect(
     screen
       .getByRole("link", { name: "Source code on GitHub" })
       .getAttribute("href"),
-  ).toBe("https://github.com/cdanielsen/next-long-pass");
+  ).toBe("https://github.com/cdanielsen/next-passphrase");
 });
 
 it("switches the theme and remembers the choice", () => {

@@ -6,6 +6,9 @@ import { EFF_LARGE_WORDLIST } from "./wordlist";
  */
 export const GUESSES_PER_SECOND = 1e11;
 
+/** The rate in words, for copy: "100 billion". */
+export const GUESSES_PER_SECOND_LABEL = `${(GUESSES_PER_SECOND / 1e9).toLocaleString("en-US")} billion`;
+
 const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
