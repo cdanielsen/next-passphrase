@@ -1,4 +1,7 @@
-import { crackTimeLabel } from "../lib/crackTime";
+import { useId, type CSSProperties } from "react";
+
+import { crackTimeLabel, GUESSES_PER_SECOND } from "../lib/crackTime";
+import { entropyBits, entropyStrength } from "../lib/passphrase";
 import { MAX_WORDS, MIN_WORDS } from "../../shared/passphrase";
 import ui from "../styles/ui.module.css";
 import styles from "./CrackTimePicker.module.css";
@@ -16,40 +19,76 @@ const VERDICTS: Record<number, string> = {
   6: "Very strong. Good for a password manager's master password.",
 };
 
+/** "100 billion", from the rate the crack times assume. */
+const RATE = `${(GUESSES_PER_SECOND / 1e9).toLocaleString("en-US")} billion`;
+
+/** Where `count` sits along the slider, from 0 to 1. */
+const position = (count: number) =>
+  (count - MIN_WORDS) / (MAX_WORDS - MIN_WORDS);
+
 interface CrackTimePickerProps {
   wordCount: number;
   onWordCountChange: (wordCount: number) => void;
 }
 
-/** Picks the word count by showing how long each length takes to crack. */
+/** A slider for the word count, and how long that many words take to crack. */
 const CrackTimePicker = ({
   wordCount,
   onWordCountChange,
-}: CrackTimePickerProps) => (
-  <section className={styles.section} aria-labelledby="crack-title">
-    <h2 id="crack-title" className={ui.eyebrow}>
-      How long to crack
-    </h2>
-    <div role="group" aria-label="Number of words" className={styles.options}>
-      {COUNTS.map((count) => (
-        <button
-          key={count}
-          type="button"
-          className={styles.option}
-          aria-pressed={count === wordCount}
-          onClick={() => {
-            onWordCountChange(count);
-          }}
+}: CrackTimePickerProps) => {
+  const id = useId();
+  const strength = entropyStrength(entropyBits(wordCount));
+
+  return (
+    <section className={styles.section} aria-label="Length">
+      <div>
+        <label htmlFor={id} className={ui.eyebrow}>
+          Number of words
+        </label>
+        <div
+          className={styles.slider}
+          style={{ "--position": position(wordCount) } as CSSProperties}
         >
-          <span className={styles.count}>{`${String(count)} words`}</span>{" "}
-          <span className={styles.time}>{crackTimeLabel(count)}</span>
-        </button>
-      ))}
-    </div>
-    <p className={styles.verdict} aria-live="polite">
-      {VERDICTS[wordCount]}
-    </p>
-  </section>
-);
+          <input
+            id={id}
+            type="range"
+            className={styles.range}
+            min={MIN_WORDS}
+            max={MAX_WORDS}
+            step={1}
+            value={wordCount}
+            aria-valuetext={`${String(wordCount)} words`}
+            onChange={(e) => {
+              onWordCountChange(Number(e.target.value));
+            }}
+          />
+          <div className={styles.ticks} aria-hidden="true">
+            {COUNTS.map((count) => (
+              <span
+                key={count}
+                className={styles.tick}
+                data-current={count === wordCount || undefined}
+                style={{ "--position": position(count) } as CSSProperties}
+              >
+                {count}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.result} aria-live="polite">
+        <p className={styles.sentence}>
+          At {RATE} guesses a second, these {wordCount} words take{" "}
+          <strong className={styles.time}>{crackTimeLabel(wordCount)}</strong>{" "}
+          to crack.
+        </p>
+        <p className={styles.verdict} data-strength={strength}>
+          {VERDICTS[wordCount]}
+        </p>
+      </div>
+    </section>
+  );
+};
 
 export default CrackTimePicker;

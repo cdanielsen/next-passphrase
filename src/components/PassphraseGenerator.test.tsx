@@ -48,11 +48,13 @@ const findMnemonic = (text: string) =>
 
 const button = (name: string) => screen.getByRole("button", { name });
 const radio = (name: string) => screen.getByRole("radio", { name });
-const wordCountOption = (count: number) =>
-  within(screen.getByRole("group", { name: "Number of words" })).getByRole(
-    "button",
-    { name: new RegExp(`^${String(count)} words `) },
-  );
+const wordCountSlider = () =>
+  screen.getByRole("slider", { name: "Number of words" });
+const setWordCount = (count: number) => {
+  fireEvent.change(wordCountSlider(), { target: { value: String(count) } });
+};
+const crackSentence = () =>
+  screen.getByText(/^At 100 billion guesses a second/).textContent;
 
 beforeEach(() => {
   // jsdom lacks matchMedia (used by the roll animation's reduced-motion check)
@@ -90,7 +92,7 @@ describe("PassphraseGenerator", () => {
 
     expect(shownPassphrase().split(" ")).toHaveLength(DEFAULT_WORDS);
     expect(radio("Off")).toHaveProperty("checked", true);
-    expect(wordCountOption(5).getAttribute("aria-pressed")).toBe("true");
+    expect(wordCountSlider()).toHaveProperty("value", "5");
     expect(screen.getByText("Strong enough for most accounts.")).toBeTruthy();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -184,12 +186,12 @@ describe("PassphraseGenerator", () => {
     render(<PassphraseGenerator />);
     const first = shownPassphrase();
 
-    fireEvent.click(wordCountOption(6));
+    setWordCount(6);
 
     const words = shownPassphrase().split(" ");
     expect(words).toHaveLength(6);
     expect(words.slice(0, DEFAULT_WORDS).join(" ")).toBe(first);
-    expect(wordCountOption(6).getAttribute("aria-pressed")).toBe("true");
+    expect(wordCountSlider()).toHaveProperty("value", "6");
     expect(screen.getByText(/^Very strong\./)).toBeTruthy();
   });
 
@@ -197,7 +199,7 @@ describe("PassphraseGenerator", () => {
     render(<PassphraseGenerator />);
     const first = shownPassphrase().split(" ");
 
-    fireEvent.click(wordCountOption(3));
+    setWordCount(3);
 
     expect(shownPassphrase().split(" ")).toEqual(first.slice(0, 3));
     expect(screen.getByText("Too short. Add a word or two.")).toBeTruthy();
@@ -228,13 +230,13 @@ describe("PassphraseGenerator", () => {
     expect(shownPassphrase().split(" ")).toEqual(
       first.filter((_, i) => i !== 2),
     );
-    expect(wordCountOption(4).getAttribute("aria-pressed")).toBe("true");
+    expect(wordCountSlider()).toHaveProperty("value", "4");
     expect(screen.getByText(`Removed ${first[2]}`)).toBeTruthy();
   });
 
   it("won't remove words below the minimum", () => {
     render(<PassphraseGenerator />);
-    fireEvent.click(wordCountOption(3));
+    setWordCount(3);
     const first = shownPassphrase().split(" ");
 
     const remove = button(`Remove ${first[0]}`);
@@ -260,11 +262,22 @@ describe("PassphraseGenerator", () => {
     ]);
   });
 
-  it("shows how long each length takes to crack", () => {
+  it("says how long the chosen length takes to crack", () => {
     render(<PassphraseGenerator />);
+    expect(crackSentence()).toBe(
+      "At 100 billion guesses a second, these 5 words take 9 years to crack.",
+    );
 
-    expect(wordCountOption(3).textContent).toBe("3 words 5 seconds");
-    expect(wordCountOption(6).textContent).toBe("6 words 70,000 years");
+    setWordCount(3);
+    expect(crackSentence()).toBe(
+      "At 100 billion guesses a second, these 3 words take 5 seconds to crack.",
+    );
+
+    setWordCount(6);
+    expect(crackSentence()).toBe(
+      "At 100 billion guesses a second, these 6 words take 70,000 years to crack.",
+    );
+    expect(wordCountSlider().getAttribute("aria-valuetext")).toBe("6 words");
   });
 
   it("highlights the passphrase words inside the mnemonic", async () => {

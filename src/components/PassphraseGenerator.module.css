@@ -2,7 +2,7 @@
 .layout {
   display: flex;
   flex-direction: column;
-  gap: 72px;
+  gap: var(--space-8);
 }
 
 .words {
@@ -11,7 +11,10 @@
   gap: var(--space-5);
 }
 
-/* The mnemonic sits a little further off, below its own rule */
+/*
+ * The length slider belongs with the words it changes; the mnemonic is a
+ * separate step, set further off below its own rule.
+ */
 .layout > :last-child {
   margin-top: var(--space-4);
 }
