@@ -55,8 +55,8 @@ const About = () => {
           How it works
         </h1>
         <p className={styles.lead}>
-          Random words are easy to remember and hard to guess. Here’s how this
-          app picks them, and what it does and doesn’t send anywhere.
+          Random words: easy to remember, hard to guess. Here’s how they’re
+          picked, and what leaves your device.
         </p>
         <nav aria-label="Topics">
           <ul className={styles.topics}>
@@ -78,9 +78,9 @@ const About = () => {
         </h2>
         <p className={styles.text}>
           The <a href="https://www.eff.org/dice">EFF Large Wordlist</a> has{" "}
-          {EFF_LARGE_WORDLIST.length.toLocaleString("en-US")} words, one for
-          every roll of five dice. Your browser rolls them with a secure random
-          number generator, and shows the roll beside each word.
+          {EFF_LARGE_WORDLIST.length.toLocaleString("en-US")} words, one per
+          roll of five dice. Your browser rolls them securely and shows each
+          word’s roll.
         </p>
         <figure className={styles.visual}>
           <div className={styles.roll}>
@@ -102,11 +102,10 @@ const About = () => {
           Long beats clever
         </h2>
         <p className={styles.text}>
-          Each word adds about <strong>{bits(1)} bits</strong> of randomness, so
-          five words give {bits(5)}. A “clever” password like{" "}
-          <code className={styles.code}>Tr0ub4dor&amp;3</code> has about 28, by{" "}
-          <a href="https://xkcd.com/936/">xkcd’s count</a>, and is harder to
-          remember.
+          Each word adds about <strong>{bits(1)} bits</strong> of randomness.
+          Five give {bits(5)}, more than double a “clever” password like{" "}
+          <code className={styles.code}>Tr0ub4dor&amp;3</code> (about 28,{" "}
+          <a href="https://xkcd.com/936/">per xkcd</a>).
         </p>
         <dl className={`${styles.visual} ${styles.compare}`}>
           <dt className={styles.code}>Tr0ub4dor&amp;3</dt>
@@ -122,10 +121,9 @@ const About = () => {
           Why {GUESSES_PER_SECOND_LABEL} guesses a second?
         </h2>
         <p className={styles.text}>
-          It’s a worst case. Someone steals a site’s password database, the
-          passwords were stored with a fast hash, and they guess offline on
-          rented graphics cards. Guessing by logging in to a website is far
-          slower, because sites limit attempts.
+          It’s the worst case: a stolen password database, a fast hash, and
+          rented graphics cards guessing offline. Guessing through a login page
+          is far slower, because sites limit attempts.
         </p>
       </section>
 
@@ -144,8 +142,8 @@ const About = () => {
               ✓
             </span>
             <p className={styles.text}>
-              <strong>With the mnemonic off, nothing.</strong> Words are picked
-              and shown in your browser, and the app works offline.
+              <strong>Mnemonic off: nothing.</strong> It all runs in your
+              browser, even offline.
             </p>
           </li>
           <li className={styles.fact}>
@@ -153,8 +151,8 @@ const About = () => {
               AI
             </span>
             <p className={styles.text}>
-              <strong>With it on, only your words</strong> go to this app’s
-              server, which asks an AI provider to write the sentence.
+              <strong>Mnemonic on: just your words,</strong> sent to this app’s
+              server, which asks an AI provider for the sentence.
             </p>
           </li>
         </ul>
