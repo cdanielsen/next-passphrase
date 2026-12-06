@@ -125,3 +125,9 @@ export const CloseIcon = ({ size = 20 }: IconProps) => (
     <path d="M18 6 6 18M6 6l12 12" />
   </svg>
 );
+
+export const MenuIcon = ({ size = 22 }: IconProps) => (
+  <svg {...base(size)}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </svg>
+);

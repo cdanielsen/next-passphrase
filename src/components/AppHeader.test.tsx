@@ -57,3 +57,38 @@ it("switches the theme and remembers the choice", () => {
     screen.getByRole("button", { name: "Switch to light mode" }),
   ).toBeTruthy();
 });
+
+it("puts the links in a menu on phones", () => {
+  renderHeader();
+  const button = screen.getByRole("button", { name: "Menu" });
+  expect(button.getAttribute("aria-expanded")).toBe("false");
+
+  fireEvent.click(button);
+  expect(button.getAttribute("aria-expanded")).toBe("true");
+  const menu = document.getElementById(
+    button.getAttribute("aria-controls") ?? "",
+  );
+  expect(
+    [...(menu?.querySelectorAll("a") ?? [])].map((a) => [
+      a.textContent,
+      a.getAttribute("href"),
+    ]),
+  ).toEqual([
+    ["How it works", "/about"],
+    ["Source on GitHub", "https://github.com/cdanielsen/next-passphrase"],
+  ]);
+
+  // Escape closes it and returns focus to the button
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(button.getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(button);
+
+  // So do a tap outside it, and following a link
+  fireEvent.click(button);
+  fireEvent.pointerDown(document.body);
+  expect(button.getAttribute("aria-expanded")).toBe("false");
+
+  fireEvent.click(button);
+  fireEvent.click(screen.getByText("How it works"));
+  expect(button.getAttribute("aria-expanded")).toBe("false");
+});
