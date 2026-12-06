@@ -42,33 +42,6 @@
   font-size: var(--text-lg);
 }
 
-.topics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-3) 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.topic {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 14px;
-  border: var(--hairline);
-  border-radius: 999px;
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.topic:hover {
-  border-color: var(--color-ink);
-}
-
 .step {
   display: flex;
   flex-direction: column;

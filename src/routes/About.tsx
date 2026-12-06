@@ -14,13 +14,6 @@ const EXAMPLE_PASSPHRASE = "otter lilac canola nest bristle";
 
 const bits = (words: number) => entropyBits(words).toFixed(1);
 
-const TOPICS = [
-  { id: "dice", label: "Dice" },
-  { id: "words", label: "Why words" },
-  { id: "crack", label: "Crack time" },
-  { id: "privacy", label: "Privacy" },
-] as const;
-
 const PAGE_TITLE = "How it works · Next Passphrase";
 
 /** The longer explanation behind the generator's claims, one topic each. */
@@ -55,20 +48,8 @@ const About = () => {
           How it works
         </h1>
         <p className={styles.lead}>
-          Random words: easy to remember, hard to guess. Here’s how they’re
-          picked, and what leaves your device.
+          Random words: easy to remember, hard to guess.
         </p>
-        <nav aria-label="Topics">
-          <ul className={styles.topics}>
-            {TOPICS.map(({ id, label }) => (
-              <li key={id}>
-                <a href={`#${id}`} className={styles.topic}>
-                  {label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </header>
 
       <section id="dice" className={styles.step} aria-labelledby="dice-title">
