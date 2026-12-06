@@ -131,3 +131,11 @@ export const MenuIcon = ({ size = 22 }: IconProps) => (
     <path d="M4 7h16M4 12h16M4 17h16" />
   </svg>
 );
+
+/** A half-filled circle, for following the system's light/dark setting. */
+export const AutoIcon = ({ size = 20 }: IconProps) => (
+  <svg {...base(size)}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" />
+  </svg>
+);

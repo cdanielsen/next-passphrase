@@ -14,14 +14,19 @@
       media="(prefers-color-scheme: dark)"
     />
     <script>
-      // Apply a saved light/dark choice before first paint (see src/lib/theme.ts)
+      // Apply a saved theme and accent before first paint (see src/lib/theme.ts
+      // and src/lib/accent.ts)
       try {
         var theme = localStorage.getItem("theme");
         if (theme === "light" || theme === "dark") {
           document.documentElement.dataset.theme = theme;
         }
+        var accent = localStorage.getItem("accent");
+        if (accent === "violet" || accent === "teal") {
+          document.documentElement.dataset.accent = accent;
+        }
       } catch (e) {
-        // Storage blocked: follow the system setting
+        // Storage blocked: follow the system setting, in blue
       }
     </script>
     <!-- viewport-fit=cover: full screen as a home screen app; the layout pads

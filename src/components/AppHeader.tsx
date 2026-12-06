@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Link, NavLink } from "react-router";
 
-import ThemeToggle from "./ThemeToggle";
+import { useDismiss } from "../hooks/useDismiss";
+import AppearanceMenu from "./AppearanceMenu";
 import { CloseIcon, GitHubIcon, HelpIcon, LogoIcon, MenuIcon } from "./icons";
 import styles from "./AppHeader.module.css";
 
@@ -14,30 +15,14 @@ const HeaderMenu = () => {
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const closeOutside = (e: PointerEvent) => {
-      if (!menuRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const closeOnEscape = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      buttonRef.current?.focus();
-    };
-    document.addEventListener("pointerdown", closeOutside);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOutside);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [open]);
+  useDismiss(open, setOpen, menuRef, buttonRef);
 
   const close = () => {
     setOpen(false);
   };
 
   return (
-    <div ref={menuRef} className={`${styles.menu} ${styles.narrowOnly}`}>
+    <div ref={menuRef} className={styles.narrowOnly}>
       <button
         ref={buttonRef}
         type="button"
@@ -52,7 +37,7 @@ const HeaderMenu = () => {
         {open ? <CloseIcon size={22} /> : <MenuIcon />}
       </button>
       {open && (
-        <ul id={id} className={styles.panel}>
+        <ul id={id} className={`${styles.popover} ${styles.menuList}`}>
           <li>
             <NavLink to="/about" className={styles.panelLink} onClick={close}>
               <HelpIcon size={20} />
@@ -93,7 +78,10 @@ const AppHeader = () => (
       >
         <GitHubIcon size={20} />
       </a>
-      <ThemeToggle className={styles.iconLink} />
+      <AppearanceMenu
+        buttonClassName={styles.iconLink}
+        panelClassName={styles.popover}
+      />
       <HeaderMenu />
     </nav>
   </header>

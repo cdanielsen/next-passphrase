@@ -41,3 +41,26 @@ const systemTheme = (): Theme =>
 
 /** The theme the page is showing: the saved choice, else the system's. */
 export const currentTheme = (): Theme => readStoredTheme() ?? systemTheme();
+
+/** What the Appearance menu offers: a fixed theme, or the system's. */
+export const THEME_CHOICES = ["light", "dark", "system"] as const;
+export type ThemeChoice = (typeof THEME_CHOICES)[number];
+
+/** The saved choice, or "system" when nothing is saved. */
+export const currentThemeChoice = (): ThemeChoice =>
+  readStoredTheme() ?? "system";
+
+/** Shows and saves a theme, or forgets it to follow the system again. */
+export const chooseTheme = (choice: ThemeChoice) => {
+  if (choice !== "system") {
+    applyTheme(choice);
+    storeTheme(choice);
+    return;
+  }
+  delete document.documentElement.dataset.theme;
+  try {
+    localStorage.removeItem(THEME_STORAGE_KEY);
+  } catch {
+    // Blocked storage saved nothing, so there's nothing to forget
+  }
+};

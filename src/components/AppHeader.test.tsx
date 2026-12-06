@@ -17,6 +17,7 @@ afterEach(() => {
   localStorage.clear();
   vi.unstubAllGlobals();
   delete document.documentElement.dataset.theme;
+  delete document.documentElement.dataset.accent;
 });
 
 const renderHeader = () =>
@@ -46,16 +47,55 @@ it("links to How it works and the source on GitHub", () => {
   ).toBe("https://github.com/cdanielsen/next-passphrase");
 });
 
-it("switches the theme and remembers the choice", () => {
+it("picks the theme and accent in the Appearance menu, and remembers them", () => {
   renderHeader();
+  const button = screen.getByRole("button", { name: "Appearance" });
+  fireEvent.click(button);
+  expect(button.getAttribute("aria-expanded")).toBe("true");
 
-  fireEvent.click(screen.getByRole("button", { name: "Switch to dark mode" }));
+  // Nothing saved: following the system, in blue
+  expect(screen.getByRole("radio", { name: "Auto" })).toHaveProperty(
+    "checked",
+    true,
+  );
+  expect(screen.getByRole("radio", { name: "Blue" })).toHaveProperty(
+    "checked",
+    true,
+  );
 
+  fireEvent.click(screen.getByRole("radio", { name: "Dark" }));
   expect(document.documentElement.dataset.theme).toBe("dark");
   expect(localStorage.getItem("theme")).toBe("dark");
-  expect(
-    screen.getByRole("button", { name: "Switch to light mode" }),
-  ).toBeTruthy();
+
+  fireEvent.click(screen.getByRole("radio", { name: "Violet" }));
+  expect(document.documentElement.dataset.accent).toBe("violet");
+  expect(localStorage.getItem("accent")).toBe("violet");
+
+  // Auto forgets the saved theme
+  fireEvent.click(screen.getByRole("radio", { name: "Auto" }));
+  expect(document.documentElement.dataset.theme).toBeUndefined();
+  expect(localStorage.getItem("theme")).toBeNull();
+
+  // Choosing keeps the panel open; Escape closes it and refocuses the dot
+  expect(button.getAttribute("aria-expanded")).toBe("true");
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(button.getAttribute("aria-expanded")).toBe("false");
+  expect(document.activeElement).toBe(button);
+});
+
+it("opens with the saved choices selected", () => {
+  localStorage.setItem("theme", "light");
+  localStorage.setItem("accent", "teal");
+  renderHeader();
+  fireEvent.click(screen.getByRole("button", { name: "Appearance" }));
+  expect(screen.getByRole("radio", { name: "Light" })).toHaveProperty(
+    "checked",
+    true,
+  );
+  expect(screen.getByRole("radio", { name: "Teal" })).toHaveProperty(
+    "checked",
+    true,
+  );
 });
 
 it("puts the links in a menu on phones", () => {
