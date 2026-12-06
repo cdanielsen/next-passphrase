@@ -1,8 +1,12 @@
+import { useId } from "react";
+import { Link } from "react-router";
+
 import CopyButton from "./CopyButton";
 import MnemonicErrorAlert from "./MnemonicErrorAlert";
 import { RefreshIcon } from "./icons";
 import {
   MNEMONIC_CHOICES,
+  MNEMONIC_CHOICE_DESCRIPTIONS,
   MNEMONIC_CHOICE_LABELS,
   type MnemonicChoice,
 } from "./mnemonicModes";
@@ -34,6 +38,7 @@ const MnemonicPanel = ({
   onNewMnemonic,
 }: MnemonicPanelProps) => {
   const isOn = choice !== "off";
+  const id = useId();
 
   const status = isPending
     ? "Writing one once you stop rolling…"
@@ -48,8 +53,7 @@ const MnemonicPanel = ({
           Make it stick
         </h2>
         <p className={styles.intro}>
-          Generate a memorable sentence from your words with AI. Turn it off to
-          keep everything on your device.
+          Turn your words into a memorable sentence with AI.
         </p>
       </div>
 
@@ -66,17 +70,28 @@ const MnemonicPanel = ({
                 onChoiceChange(value);
               }}
               className={styles.radio}
+              aria-labelledby={`${id}-${value}-label`}
+              aria-describedby={`${id}-${value}`}
             />
             <span className={styles.optionText}>
-              {MNEMONIC_CHOICE_LABELS[value]}
+              <span id={`${id}-${value}-label`} className={styles.optionLabel}>
+                {MNEMONIC_CHOICE_LABELS[value]}
+              </span>
+              <span id={`${id}-${value}`} className={styles.optionDescription}>
+                {MNEMONIC_CHOICE_DESCRIPTIONS[value]}
+              </span>
             </span>
           </label>
         ))}
       </fieldset>
+      <Link to="/about#privacy" className={ui.moreLink}>
+        What gets sent, and where
+        <span aria-hidden="true"> →</span>
+      </Link>
 
       {isOn && (
         <div className={styles.body}>
-          <div aria-live="polite">
+          <div className={styles.live} aria-live="polite">
             {status && <p className={styles.status}>{status}</p>}
           </div>
           {error && <MnemonicErrorAlert error={error} />}
@@ -99,7 +114,7 @@ const MnemonicPanel = ({
           <div className={ui.buttonRow}>
             <CopyButton
               textToCopy={mnemonic ?? ""}
-              label="Copy sentence"
+              ariaLabel="Copy sentence"
               disabled={!mnemonic}
             />
             <button

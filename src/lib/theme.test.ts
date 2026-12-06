@@ -1,7 +1,14 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { applyTheme, currentTheme, readStoredTheme, storeTheme } from "./theme";
+import {
+  applyTheme,
+  chooseTheme,
+  currentTheme,
+  currentThemeChoice,
+  readStoredTheme,
+  storeTheme,
+} from "./theme";
 
 const stubSystemDark = (dark: boolean) => {
   vi.stubGlobal(
@@ -48,5 +55,17 @@ describe("theme", () => {
   it("applies the theme to the root element", () => {
     applyTheme("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+
+  it("chooses a fixed theme, or the system's again", () => {
+    expect(currentThemeChoice()).toBe("system");
+
+    chooseTheme("dark");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(currentThemeChoice()).toBe("dark");
+
+    chooseTheme("system");
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    expect(currentThemeChoice()).toBe("system");
   });
 });

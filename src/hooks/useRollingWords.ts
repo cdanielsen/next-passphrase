@@ -22,47 +22,74 @@ export interface RollingWord {
   rolling: boolean;
 }
 
-const settlesAt = (row: number, from: number) =>
-  LEAD_FRAMES + (row - from) * STAGGER_FRAMES;
+interface RollState {
+  words: readonly string[];
+  /** Rows that roll, in the order they settle. */
+  roll: readonly number[];
+  frame: number;
+  lastFrame: number;
+  rows: RollingWord[];
+}
+
+const settlesAt = (order: number) => LEAD_FRAMES + order * STAGGER_FRAMES;
 
 const frameOf = (
   words: readonly string[],
-  from: number,
+  roll: readonly number[],
   frame: number,
 ): RollingWord[] =>
   words.map((word, i) => {
-    const rolling = i >= from && frame < settlesAt(i, from);
+    const order = roll.indexOf(i);
+    const rolling = order !== -1 && frame < settlesAt(order);
     return { shown: rolling ? randomListWord() : word, rolling };
   });
 
+const start = (
+  words: readonly string[],
+  roll: readonly number[],
+): RollState => {
+  const lastFrame = roll.length === 0 ? 0 : settlesAt(roll.length - 1);
+  const frame = prefersReducedMotion() ? lastFrame : 0;
+  return { words, roll, frame, lastFrame, rows: frameOf(words, roll, frame) };
+};
+
+const allRows = (words: readonly string[]) => words.map((_, i) => i);
+
 /**
- * Shuffles rows `from` onward through random list words, then settles them
- * on `words` one after another, like dice coming to rest. Rows before `from`
- * stay put. With reduced motion, the words show at once.
+ * Shuffles the `roll` rows (all of them by default) through random list
+ * words, then settles them on `words` one after another, like dice coming to
+ * rest. Other rows stay put. With reduced motion, the words show at once.
  *
- * The animation runs once per mount: render the consumer with a `key` that
- * changes with the words to restart it.
+ * The animation restarts whenever a new `words` array comes in, so pass the
+ * same array between renders until the words change.
  */
 export const useRollingWords = (
   words: readonly string[],
-  from = 0,
+  roll: readonly number[] = allRows(words),
 ): RollingWord[] => {
-  const lastFrame = settlesAt(words.length - 1, from);
-  const [state, setState] = useState(() => {
-    const frame = prefersReducedMotion() ? lastFrame : 0;
-    return { frame, rows: frameOf(words, from, frame) };
-  });
+  const [state, setState] = useState(() => start(words, roll));
+
+  // New words: restart during render rather than flash the old frame
+  let current = state;
+  if (state.words !== words) {
+    current = start(words, roll);
+    setState(current);
+  }
 
   useEffect(() => {
-    if (state.frame >= lastFrame) return;
+    if (state.frame >= state.lastFrame) return;
     const timeout = setTimeout(() => {
       const frame = state.frame + 1;
-      setState({ frame, rows: frameOf(words, from, frame) });
+      setState({
+        ...state,
+        frame,
+        rows: frameOf(state.words, state.roll, frame),
+      });
     }, ROLL_FRAME_MS);
     return () => {
       clearTimeout(timeout);
     };
-  }, [state.frame, lastFrame, words, from]);
+  }, [state]);
 
-  return state.rows;
+  return current.rows;
 };

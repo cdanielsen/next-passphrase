@@ -3,8 +3,9 @@
  * accent for the dice and the main action, and a highlighter for the words
  * inside a mnemonic. Components read only these custom properties.
  *
- * Light by default. Dark follows the system setting unless the theme toggle
- * sets <html data-theme>, which wins in both directions (see src/lib/theme.ts).
+ * Light by default. Dark follows the system setting unless the Appearance
+ * menu sets <html data-theme>, which wins in both directions (see
+ * src/lib/theme.ts). The accent is a separate choice, at the end.
  */
 :root {
   color-scheme: light;
@@ -16,14 +17,22 @@
   --color-ink: #151a2d;
   --color-on-ink: #eef0f5;
   --color-muted: #545b72;
-  --color-accent: #2b45d6;
+  --accent-blue: #2b45d6;
+  --accent-violet: #6b3fd4;
+  --accent-teal: #0a716a;
+  --color-accent: var(--accent-blue);
   --color-on-accent: #ffffff;
   --color-die-face: #ffffff;
-  --color-die-ink: #2b45d6;
+  --color-die-ink: var(--color-accent);
   --color-highlight: #ffb8a6;
   --color-on-highlight: #151a2d;
   --color-danger-bg: #fbe4e0;
   --color-danger-ink: #8a1f12;
+  --color-danger: #c43a26;
+  --color-on-danger: #ffffff;
+  --color-weak: var(--color-danger);
+  --color-fair: #c98208;
+  --color-strong: #2f9e5b;
 
   /* Type */
   --font-sans:
@@ -70,12 +79,17 @@
     --color-ink: #e8eaf2;
     --color-on-ink: #0f1220;
     --color-muted: #a0a6bc;
-    --color-accent: #8ea0ff;
+    --accent-blue: #8ea0ff;
+    --accent-violet: #b9a2ff;
+    --accent-teal: #4fd1c0;
     --color-on-accent: #0f1220;
     --color-die-face: #1e2336;
-    --color-die-ink: #8ea0ff;
     --color-danger-bg: #3a1f22;
     --color-danger-ink: #f6c2c4;
+    --color-danger: #f28b7e;
+    --color-on-danger: #0f1220;
+    --color-fair: #f0b43c;
+    --color-strong: #5cc98a;
   }
 }
 
@@ -89,10 +103,28 @@
   --color-ink: #e8eaf2;
   --color-on-ink: #0f1220;
   --color-muted: #a0a6bc;
-  --color-accent: #8ea0ff;
+  --accent-blue: #8ea0ff;
+  --accent-violet: #b9a2ff;
+  --accent-teal: #4fd1c0;
   --color-on-accent: #0f1220;
   --color-die-face: #1e2336;
-  --color-die-ink: #8ea0ff;
   --color-danger-bg: #3a1f22;
   --color-danger-ink: #f6c2c4;
+  --color-danger: #f28b7e;
+  --color-on-danger: #0f1220;
+  --color-fair: #f0b43c;
+  --color-strong: #5cc98a;
+}
+
+/*
+ * Accent: <html data-accent>, picked in the header's Appearance menu (see
+ * src/lib/accent.ts). Each theme above sets every accent's shade, so these
+ * only choose one; blue is the default.
+ */
+:root[data-accent="violet"] {
+  --color-accent: var(--accent-violet);
+}
+
+:root[data-accent="teal"] {
+  --color-accent: var(--accent-teal);
 }
