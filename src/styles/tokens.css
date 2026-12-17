@@ -1,7 +1,8 @@
 /*
- * Design tokens ("Pen and highlighter"): cool paper, navy ink, pen-blue
- * accent for the dice and the main action, and a highlighter for the words
- * inside a mnemonic. Components read only these custom properties.
+ * Design tokens ("Pen and highlighter"): sky-blue paper and deep-blue ink in
+ * light mode (navy paper in dark), a pen-blue accent for the dice and the main
+ * action, and a highlighter for the words inside a mnemonic. Components read
+ * only these custom properties.
  *
  * Light by default. Dark follows the system setting unless the Appearance
  * menu sets <html data-theme>, which wins in both directions (see
@@ -11,21 +12,21 @@
   color-scheme: light;
 
   /* Color */
-  --color-bg: #eef0f5;
-  --color-surface: #ffffff;
-  --color-border: #d5d9e4;
-  --color-ink: #151a2d;
-  --color-on-ink: #eef0f5;
-  --color-muted: #545b72;
+  --color-bg: #e0eefc;
+  --color-surface: #f7fbff;
+  --color-border: #bcd6f2;
+  --color-ink: #0f2744;
+  --color-on-ink: #e0eefc;
+  --color-muted: #3d5a7a;
   --accent-blue: #2b45d6;
   --accent-violet: #6b3fd4;
   --accent-teal: #0a716a;
   --color-accent: var(--accent-blue);
   --color-on-accent: #ffffff;
-  --color-die-face: #ffffff;
+  --color-die-face: #f7fbff;
   --color-die-ink: var(--color-accent);
   --color-highlight: #ffb8a6;
-  --color-on-highlight: #151a2d;
+  --color-on-highlight: #0f2744;
   --color-danger-bg: #fbe4e0;
   --color-danger-ink: #8a1f12;
   --color-danger: #c43a26;
