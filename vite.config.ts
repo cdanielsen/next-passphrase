@@ -27,8 +27,8 @@ export default defineConfig({
         display: "standalone",
         // Light tokens (src/styles/tokens.css): the splash screen and title
         // bar before the page's own theme-color meta takes over
-        theme_color: "#eef0f5",
-        background_color: "#eef0f5",
+        theme_color: "#e0eefc",
+        background_color: "#e0eefc",
         icons: [
           { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
